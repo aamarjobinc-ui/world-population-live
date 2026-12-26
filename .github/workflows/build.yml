@@ -12,7 +12,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.6.0'
-      - run: unzip world-population-android.zip -d app-src
+      - name: Unzip project
+        run: |
+          ls -la
+          for z in *.zip; do
+            if unzip -l "$z" | grep -q 'settings.gradle'; then
+              unzip -o "$z" -d app-src
+              exit 0
+            fi
+          done
+          echo "::error::Android project zip not found. Upload world-population-android.zip"
+          exit 1
       - run: gradle -p app-src assembleDebug
       - uses: actions/upload-artifact@v4
         with:
